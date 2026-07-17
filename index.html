@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>地下室浮力（揚壓力）檢核 | Basement Uplift (Buoyancy) Check</title>
+<script src="https://yj-chen0830.github.io/jrh-core/jrh-core.js?v=3" defer></script>
+<style>
+  :root{--navy:#0b1f3a;--navy2:#13284a;--gold:#c9a14a;--gold2:#e0bf6e;--bg:#f5f3ee;--ink:#1c2530;--line:#d8d2c2;}
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Noto Sans TC","Segoe UI",sans-serif;background:var(--bg);color:var(--ink);}
+  header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#f5f3ee;padding:28px 32px;}
+  header h1{margin:0;font-size:22px;}
+  header span{color:var(--gold2);font-size:13px;display:block;margin-top:4px;}
+  main{max-width:1060px;margin:0 auto;padding:28px 20px 60px;}
+  .grid{display:grid;grid-template-columns:340px 1fr;gap:24px;}
+  @media(max-width:820px){.grid{grid-template-columns:1fr;}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 24px;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+  .card h2{font-size:14.5px;margin:0 0 18px;color:var(--navy);font-weight:700;display:flex;align-items:center;gap:8px;border-bottom:2px solid var(--gold);padding-bottom:10px;}
+  label{display:block;font-size:12px;color:#666;margin:10px 0 4px;font-weight:500;}
+  input,select{width:100%;padding:8px 11px;border:1.5px solid var(--line);border-radius:7px;font-size:13.5px;background:#fafaf8;}
+  input:focus,select:focus{outline:none;border-color:var(--gold);}
+  .sec{font-size:12px;font-weight:700;color:var(--navy);margin:16px 0 6px;border-left:4px solid var(--gold);padding-left:9px;letter-spacing:.04em;text-transform:uppercase;}
+  .note{font-size:11.5px;color:#999;margin-top:12px;line-height:1.75;background:#f9f7f2;border-radius:6px;padding:9px 12px;}
+  button.calc-btn{margin-top:16px;width:100%;padding:12px;border:none;border-radius:8px;background:var(--navy);color:#fff;font-size:14.5px;font-weight:700;cursor:pointer;}
+  button.calc-btn:hover{background:var(--navy2);}
+  button.pro-btn{margin-top:12px;width:100%;padding:12px;border:none;border-radius:8px;background:var(--gold);color:var(--navy);font-size:14.5px;font-weight:700;cursor:pointer;}
+  button.pro-btn:hover{filter:brightness(1.08);}
+  table{width:100%;border-collapse:collapse;margin-top:10px;border:1px solid var(--line);border-radius:8px;overflow:hidden;}
+  th{background:var(--navy);color:#f5f3ee;font-weight:600;font-size:12px;padding:9px 10px;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  td{padding:9px 10px;font-size:13px;border-bottom:1px solid var(--line);}
+  tr:nth-child(even) td{background:#f9f7f3;}
+  td:last-child{text-align:right;font-weight:700;}
+  .ok{color:#1a7d3a;font-weight:700;}
+  .ng{color:#c0392b;font-weight:700;}
+  details.proc{margin-top:16px;border:1px solid var(--line);border-radius:8px;background:#fafaf8;overflow:hidden;}
+  details.proc summary{cursor:pointer;padding:10px 14px;font-weight:700;font-size:13px;color:var(--navy);user-select:none;list-style:none;display:flex;align-items:center;gap:6px;}
+  details.proc summary::before{content:"▶";font-size:10px;transition:transform .2s;}
+  details[open].proc summary::before{transform:rotate(90deg);}
+  details.proc pre{margin:0;padding:12px 16px 16px;font-family:"Courier New",monospace;font-size:11.5px;line-height:1.9;white-space:pre-wrap;color:#2c3e50;border-top:1px solid var(--line);}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .proj-section{background:#fff;border:1px solid var(--gold);border-radius:10px;padding:18px 22px;margin-bottom:20px;}
+  .proj-section h3{margin:0 0 12px;color:var(--navy);font-size:14px;font-weight:700;}
+  .proj-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  @media(max-width:600px){.proj-grid{grid-template-columns:1fr;}}
+  .mob-tabs{display:none;}
+  @media screen and (max-width:767px){
+    .mob-tabs{display:flex;background:var(--bg);border-bottom:2px solid var(--line);margin:0 -20px 0;padding:0 20px;}
+    .mob-tab{flex:1;padding:11px 4px;text-align:center;font-size:13.5px;font-weight:700;color:#888;cursor:pointer;background:transparent;border:none;border-bottom:3px solid transparent;}
+    .mob-tab.active{color:var(--navy);border-bottom-color:var(--gold);}
+    .grid{display:block;}
+    .grid>.card{display:none;}
+    .grid>.card.mob-active{display:block;}
+  }
+  @media print{
+    header,.no-print{display:none!important;}
+    body{background:#fff;margin:0;font-size:9pt;line-height:1.5;color:#111;}
+    main{padding:0;max-width:100%!important;}
+    .grid{grid-template-columns:1fr!important;gap:10pt!important;}
+    .card{box-shadow:none!important;border:1px solid #ccc!important;border-radius:4pt!important;padding:10pt 12pt!important;break-inside:avoid;}
+    .card h2{font-size:10.5pt!important;padding-bottom:6pt!important;margin-bottom:9pt!important;}
+    label{font-size:8pt!important;margin:6pt 0 2pt!important;}
+    .sec{font-size:8pt!important;margin:10pt 0 4pt!important;}
+    .note{font-size:7.5pt!important;padding:6pt 9pt!important;}
+    table{border:1px solid #bbb!important;border-radius:0!important;margin-top:6pt!important;}
+    th{font-size:8pt!important;padding:5pt 7pt!important;background:#0b1f3a!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    td{font-size:8.5pt!important;padding:5pt 7pt!important;}
+    tr:nth-child(even) td{background:#f5f5f5!important;}
+    details.proc{display:block!important;margin-top:10pt!important;border:1pt solid #0b1f3a!important;border-radius:4pt!important;break-inside:avoid;background:#f9f9f6!important;}
+    details.proc>summary{display:none!important;}
+    details.proc::before{content:"📋  計算過程（供第三方檢核）";display:block;font-weight:700;font-size:8pt;color:#0b1f3a;padding:6pt 10pt 4pt;border-bottom:1px solid #ccc;letter-spacing:.04em;}
+    details.proc>pre{font-size:7pt!important;line-height:1.65!important;white-space:pre-wrap!important;padding:6pt 10pt 10pt!important;color:#1a1a1a!important;font-family:"Courier New",monospace!important;}
+    .proj-section{border:1.5pt solid #0b1f3a!important;border-radius:4pt!important;}
+    button.pro-btn,button.calc-btn{display:none!important;}
+    @page{margin:15mm 12mm;size:A4;}
+  }
+</style>
+</head>
+<body data-tool="buc">
+<header>
+  <a href="https://yj-chen0830.github.io/engineering-hub/" style="color:var(--gold2);font-size:12.5px;text-decoration:none;display:inline-block;margin-bottom:8px;">← 返回工程計算中心</a>
+  <h1>地下室浮力（揚壓力）檢核</h1>
+  <span>高地下水位情況下地下室結構抗浮安全係數驗算</span>
+</header>
+<main>
+
+<div class="proj-section no-print" id="projSection">
+  <h3>📁 專案資訊（列印時帶入計算書封面）</h3>
+  <div class="proj-grid">
+    <div><label>工程名稱</label><input id="pj-name" placeholder="○○工程"></div>
+    <div><label>工程地點</label><input id="pj-loc" placeholder="○○市○○區"></div>
+    <div><label>承造廠商</label><input id="pj-contractor" placeholder="○○營造股份有限公司"></div>
+    <div><label>文件編號</label><input id="pj-docno" placeholder="BUC-CAL-001"></div>
+    <div><label>計算者</label><input id="pj-calc" placeholder="姓名"></div>
+    <div><label>審核者</label><input id="pj-review" placeholder="姓名"></div>
+    <div><label>計算日期</label><input id="pj-date" type="date"></div>
+  </div>
+</div>
+
+<div class="mob-tabs">
+  <button class="mob-tab active" onclick="switchMobTab('buc-in',this)">📋 輸入參數</button>
+  <button class="mob-tab" id="mobTab-buc-r" onclick="switchMobTab('buc-r',this)">📊 計算結果</button>
+</div>
+<div class="grid">
+  <div class="card mob-active" data-tab="buc-in">
+    <h2>輸入參數</h2>
+
+    <div class="sec">幾何與荷重條件</div>
+    <label>基礎底版面積 A (m²)</label>
+    <input id="buc-A" type="number" value="200" step="1" min="0">
+
+    <div class="row2">
+      <div><label>地下水位深度 zw (m，自地表算起)</label><input id="buc-zw" type="number" value="1" step="0.1"></div>
+      <div><label>基礎底版深度 zf (m，自地表算起)</label><input id="buc-zf" type="number" value="5" step="0.1"></div>
+    </div>
+
+    <label>結構物自重 W_structure (kN)</label>
+    <input id="buc-Ws" type="number" value="3000" step="10" min="0">
+
+    <label>額外抵抗力 W_anchor (kN，選填)</label>
+    <input id="buc-Wa" type="number" value="0" step="10" min="0">
+
+    <label>需求安全係數 FS_required</label>
+    <input id="buc-FSr" type="number" value="1.2" step="0.1" min="0">
+
+    <button class="calc-btn" onclick="calcBUC()">計算地下室浮力檢核</button>
+    <div class="note">採簡化整體抗浮驗算：以阿基米德浮力原理換算地下室底面受揚壓力，並以總抵抗力除以總浮力求抗浮安全係數。提示：暫時工況常用 FS=1.1，永久工況常用 FS=1.2–1.5；實際要求應依當地規範、地下水位觀測資料及工程判斷決定。</div>
+  </div>
+
+  <div class="card" data-tab="buc-r">
+    <h2>計算結果</h2>
+    <div id="buc-result"><p style="color:#888">尚未計算</p></div>
+    <details class="proc" id="buc-proc" style="display:none">
+      <summary>📋 計算過程（供第三方檢核）</summary>
+      <pre id="buc-proc-text"></pre>
+    </details>
+    <button class="pro-btn no-print" onclick="openPro()">📄 產出計算書 PDF</button>
+  </div>
+</div>
+
+</main>
+<script>
+function switchMobTab(name,btn){
+  btn.parentElement.querySelectorAll('.mob-tab').forEach(function(t){t.classList.remove('active');});
+  btn.classList.add('active');
+  btn.parentElement.nextElementSibling.querySelectorAll('.card').forEach(function(c){
+    c.classList.toggle('mob-active',c.dataset.tab===name);
+  });
+}
+function openPro(){ JRH.checkEmail(function(){ jrhPrint('地下室浮力檢核計算書'); }); }
+function v(id){return parseFloat(document.getElementById(id).value)||0;}
+function f1(x){return x.toFixed(1);}
+function f2(x){return x.toFixed(2);}
+function f3(x){return x.toFixed(3);}
+
+function calcBUC(){
+  var A=v('buc-A');
+  var zw=v('buc-zw');
+  var zf=v('buc-zf');
+  var Wstructure=v('buc-Ws');
+  var Wanchor=v('buc-Wa');
+  var FSrequired=v('buc-FSr');
+  var gammaW=9.81;
+
+  var hwRaw=zf-zw;
+  var hasUplift=zf>zw;
+  var hw=hasUplift?hwRaw:0;
+  var u=gammaW*hw;
+  var Fuplift=u*A;
+  var Fresist=Wstructure+Wanchor;
+  var FS=Fuplift>0?Fresist/Fuplift:Infinity;
+  var ok=Fuplift===0 || FS>=FSrequired;
+  var deltaW=ok?0:Math.max(Fuplift*FSrequired-Fresist,0);
+
+  var fsDisplay=Fuplift>0?f3(FS):'∞';
+  var deltaRow=ok
+    ? '<tr><td>所需額外抵抗力 ΔW</td><td>0.00 kN</td></tr>'
+    : '<tr><td>所需額外抵抗力 ΔW</td><td>'+f2(deltaW)+' kN <span class="ng">NG</span></td></tr>';
+  var message='';
+  if(!hasUplift){
+    message='<div class="note" style="margin-top:12px">地下水位未達基礎底面，無揚壓力作用。</div>';
+  }else if(!ok){
+    message='<div class="note" style="margin-top:12px">目前抗浮安全係數不足，尚需補足額外抵抗力 ΔW='+f2(deltaW)+' kN，可考慮增加覆土重、拉力樁或地錨。</div>';
+  }
+
+  document.getElementById('buc-result').innerHTML =
+    '<table><tr><th>項目</th><th>數值</th></tr>'+
+    '<tr><td>揚壓力水頭 hw</td><td>'+f2(hw)+' m</td></tr>'+
+    '<tr><td>揚壓力 u = γw×hw</td><td>'+f2(u)+' kPa</td></tr>'+
+    '<tr><td>總浮力 F_uplift</td><td>'+f2(Fuplift)+' kN</td></tr>'+
+    '<tr><td>總抵抗力 F_resist</td><td>'+f2(Fresist)+' kN</td></tr>'+
+    '<tr><td>抗浮安全係數 FS（需≥'+f2(FSrequired)+'）</td><td>'+fsDisplay+' '+(ok?'<span class="ok">OK</span>':'<span class="ng">NG</span>')+'</td></tr>'+
+    deltaRow+
+    '</table>'+message;
+
+  var p='';
+  p+='━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n';
+  p+='  地下室浮力（揚壓力）檢核計算過程\n';
+  p+='━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n';
+  p+='【輸入條件】\n';
+  p+='  A = '+f2(A)+' m²\n';
+  p+='  zw = '+f2(zw)+' m（自地表算起）\n';
+  p+='  zf = '+f2(zf)+' m（自地表算起）\n';
+  p+='  W_structure = '+f2(Wstructure)+' kN\n';
+  p+='  W_anchor = '+f2(Wanchor)+' kN\n';
+  p+='  FS_required = '+f2(FSrequired)+'\n';
+  p+='  γw = '+f2(gammaW)+' kN/m³\n\n';
+  p+='【一】揚壓力水頭\n';
+  if(hasUplift){
+    p+='  hw = zf − zw = '+f2(zf)+' − '+f2(zw)+' = '+f2(hw)+' m\n';
+  }else{
+    p+='  zf ≤ zw，地下水位未達基礎底面，故 hw = 0.00 m\n';
+    p+='  說明：地下水位未達基礎底面，無揚壓力作用\n';
+  }
+  p+='\n【二】揚壓力\n';
+  p+='  u = γw × hw = '+f2(gammaW)+' × '+f2(hw)+' = '+f2(u)+' kPa（= kN/m²）\n';
+  p+='\n【三】總浮力（上舉力）\n';
+  p+='  F_uplift = u × A = '+f2(u)+' × '+f2(A)+' = '+f2(Fuplift)+' kN\n';
+  p+='\n【四】總抵抗力\n';
+  p+='  F_resist = W_structure + W_anchor = '+f2(Wstructure)+' + '+f2(Wanchor)+' = '+f2(Fresist)+' kN\n';
+  p+='\n【五】抗浮安全係數\n';
+  if(Fuplift>0){
+    p+='  FS = F_resist / F_uplift = '+f2(Fresist)+' / '+f2(Fuplift)+' = '+f3(FS)+' ';
+    p+=ok?'≥ ':'< ';
+    p+=f2(FSrequired)+' → '+(ok?'OK':'NG')+'\n';
+  }else{
+    p+='  F_uplift = 0，故 FS 視為無限大（∞）→ OK\n';
+  }
+  p+='\n【六】所需額外抵抗力\n';
+  if(ok){
+    p+='  已滿足抗浮需求，ΔW = 0.00 kN\n';
+  }else{
+    p+='  ΔW = F_uplift × FS_required − F_resist\n';
+    p+='     = '+f2(Fuplift)+' × '+f2(FSrequired)+' − '+f2(Fresist)+'\n';
+    p+='     = '+f2(deltaW)+' kN\n';
+    p+='  可透過增加覆土重、拉力樁或地錨補足\n';
+  }
+  p+='\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n';
+  p+='  本工具為簡化整體抗浮驗算，未考慮基礎版本身結構強度、局部揚壓力分布不均、\n';
+  p+='  地下水位觀測誤差與長期水位變化風險；正式設計應由結構及大地工程技師複核。\n';
+  p+='━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━';
+
+  document.getElementById('buc-proc-text').textContent=p;
+  document.getElementById('buc-proc').style.display='';
+  if(window.innerWidth<768){var b=document.getElementById('mobTab-buc-r');if(b)switchMobTab('buc-r',b);}
+}
+</script>
+<script>
+window.jrhDocMeta={
+ "doc": "地下室浮力檢核計算書",
+ "codes": [
+  "結構混凝土設計規範",
+  "一般大地工程抗浮設計原理（阿基米德浮力原理應用於地下結構物）"
+ ],
+ "notes": [
+  "本工具採簡化整體抗浮驗算，以地下水位與基礎底面高程差估算揚壓力，適用於初步設計與快速檢核。",
+  "本工具未考慮基礎版本身結構強度（版厚、鋼筋）、局部揚壓力分布不均、地下水位觀測誤差與長期水位變化風險。",
+  "正式設計應由結構及大地工程技師依實際地質調查與水位觀測資料複核，並考慮施工期間（尚未覆土或加載前）的臨時抗浮風險。",
+  "需求安全係數應依當地規範、永久或暫時工況分類及工程判斷決定；本工具預設值僅供參考。",
+  "本計算書應經專業技師簽證後，始得作為正式送審文件。"
+ ]
+};
+</script>
+</body>
+</html>
